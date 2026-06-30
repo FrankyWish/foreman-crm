@@ -1,0 +1,237 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Foreman · AI support agent for home-improvement CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --blueprint:#0d1b30;        /* deep plan navy            */
+    --blueprint-2:#13263f;      /* panel navy                */
+    --grid:#233a5c;             /* graph rule                */
+    --amber:#ffb627;            /* safety / foreman accent   */
+    --amber-deep:#e89500;
+    --paper:#f6f3ec;            /* estimate-sheet paper      */
+    --paper-line:#e2ddd0;
+    --ink:#15110a;
+    --muted:#6b7686;
+    --ok:#3f9d6b;
+    --radius:4px;               /* contractor-flat, barely rounded */
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:Inter,system-ui,sans-serif;color:var(--paper);
+    background:
+      linear-gradient(transparent 23px,rgba(255,255,255,.03) 24px) 0 0/100% 24px,
+      linear-gradient(90deg,transparent 23px,rgba(255,255,255,.03) 24px) 0 0/24px 100%,
+      radial-gradient(120% 90% at 80% -10%,#16294390,transparent 60%),
+      var(--blueprint);
+    display:flex;flex-direction:column;min-height:100%;
+  }
+  a{color:var(--amber)}
+  .wrap{width:min(1080px,100%);margin:0 auto;padding:28px 20px 48px;flex:1;display:flex;flex-direction:column}
+
+  /* ---- masthead ---- */
+  header.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .mark{display:flex;align-items:center;gap:11px}
+  .level{
+    width:38px;height:38px;border:2px solid var(--amber);border-radius:var(--radius);
+    display:grid;place-items:center;background:#0c182b;position:relative;flex:none;
+  }
+  .level::before{content:"";width:14px;height:8px;border:2px solid var(--amber);border-radius:6px}
+  .level::after{content:"";position:absolute;width:4px;height:4px;background:var(--amber);border-radius:50%}
+  .wordmark{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:1.45rem;letter-spacing:.01em;line-height:1}
+  .wordmark small{display:block;font-family:"Space Mono",monospace;font-weight:400;
+    font-size:.62rem;letter-spacing:.22em;color:var(--amber);text-transform:uppercase;margin-top:4px}
+  .tenantbox{margin-left:auto;display:flex;align-items:center;gap:8px;
+    font-family:"Space Mono",monospace;font-size:.72rem;color:var(--muted)}
+  .tenantbox label{text-transform:uppercase;letter-spacing:.14em}
+  select{
+    font-family:"Space Mono",monospace;font-size:.78rem;color:var(--paper);
+    background:var(--blueprint-2);border:1px solid var(--grid);border-radius:var(--radius);
+    padding:7px 9px;cursor:pointer;
+  }
+  .lede{margin:18px 0 22px;max-width:56ch;color:#c4cedd;font-size:.96rem;line-height:1.55}
+  .lede b{color:var(--paper);font-weight:600}
+
+  /* ---- workbench split ---- */
+  .bench{display:grid;grid-template-columns:1.35fr .9fr;gap:18px;flex:1;min-height:0}
+  @media(max-width:840px){.bench{grid-template-columns:1fr}}
+
+  .panel{background:var(--blueprint-2);border:1px solid var(--grid);border-radius:var(--radius);
+    display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .panel h2{margin:0;padding:13px 16px;font-family:"Space Mono",monospace;font-size:.7rem;
+    letter-spacing:.2em;text-transform:uppercase;color:var(--amber);
+    border-bottom:1px solid var(--grid);display:flex;align-items:center;gap:8px}
+  .panel h2 .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px #3f9d6b30}
+
+  /* chat as estimate-sheet paper */
+  .chat{flex:1;min-height:300px;overflow:auto;padding:18px;background:
+      repeating-linear-gradient(var(--paper),var(--paper) 27px,var(--paper-line) 28px);
+    color:var(--ink)}
+  .msg{margin:0 0 16px;max-width:86%;line-height:1.5;font-size:.93rem}
+  .msg .who{font-family:"Space Mono",monospace;font-size:.6rem;letter-spacing:.16em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .msg.user{margin-left:auto;text-align:right}
+  .msg.user .bub{background:var(--blueprint);color:var(--paper);border-radius:var(--radius)}
+  .msg .bub{display:inline-block;padding:9px 13px;border:1px solid var(--paper-line);
+    background:#fffdf8;border-radius:var(--radius);text-align:left}
+  .msg.agent .bub{border-left:3px solid var(--amber)}
+  .msg.escalated .bub{border-left:3px solid #d0432f;background:#fff4f1}
+
+  .composer{border-top:1px solid var(--grid);padding:12px;display:flex;gap:9px;background:var(--blueprint-2)}
+  .composer input{flex:1;font-family:Inter,sans-serif;font-size:.92rem;color:var(--paper);
+    background:var(--blueprint);border:1px solid var(--grid);border-radius:var(--radius);padding:11px 13px}
+  .composer input::placeholder{color:#5d6b82}
+  button.send{font-family:"Space Grotesk",sans-serif;font-weight:700;font-size:.9rem;
+    color:var(--ink);background:var(--amber);border:none;border-radius:var(--radius);
+    padding:0 18px;cursor:pointer;transition:background .15s}
+  button.send:hover{background:var(--amber-deep)}
+  button.send:disabled{opacity:.5;cursor:progress}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px;padding:0 18px 14px;background:var(--paper)}
+  .chip{font-size:.76rem;font-family:"Space Mono",monospace;color:var(--blueprint);
+    background:#fffdf8;border:1px dashed #b9b0985c;border-color:#c9c0a8;
+    border-radius:var(--radius);padding:6px 9px;cursor:pointer}
+  .chip:hover{border-style:solid;border-color:var(--amber-deep)}
+
+  /* foreman's log = signature element */
+  .log{flex:1;overflow:auto;padding:14px;font-family:"Space Mono",monospace;font-size:.76rem}
+  .log .empty{color:var(--muted);line-height:1.6}
+  .entry{border:1px solid var(--grid);border-left:3px solid var(--amber);border-radius:var(--radius);
+    padding:9px 11px;margin-bottom:10px;background:#0e1f36;animation:stamp .25s ease}
+  @keyframes stamp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media(prefers-reduced-motion:reduce){.entry{animation:none}}
+  .entry .tname{color:var(--amber);font-weight:700;letter-spacing:.04em}
+  .entry .arg{color:#9fb2cc;display:block;margin-top:3px;word-break:break-word}
+  .entry .res{color:#8fcaa6;display:block;margin-top:5px;border-top:1px dashed var(--grid);padding-top:5px}
+  footer{margin-top:22px;font-family:"Space Mono",monospace;font-size:.68rem;color:var(--muted);
+    letter-spacing:.04em}
+  :focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="mark">
+      <div class="level" aria-hidden="true"></div>
+      <div class="wordmark">Foreman<small>Support agent · ClosetCRM</small></div>
+    </div>
+    <div class="tenantbox">
+      <label for="tenant">Tenant</label>
+      <select id="tenant" aria-label="Active tenant">
+        <option value="acme">acme — Acme Remodeling</option>
+        <option value="brightbuild">brightbuild — BrightBuild Co.</option>
+      </select>
+    </div>
+  </header>
+
+  <p class="lede">A multi-tenant support agent for home-improvement contractors.
+  Ask about a job, a warranty, or report a problem. Every action the agent takes is
+  scoped to the <b>selected tenant</b> and stamped into the foreman's log on the right —
+  switch tenants and you'll see it can only ever reach that company's data.</p>
+
+  <div class="bench">
+    <section class="panel" aria-label="Conversation">
+      <h2><span class="dot"></span> Conversation</h2>
+      <div class="chat" id="chat"></div>
+      <div class="chips" id="chips">
+        <button class="chip" type="button">What's the status of JOB-1042?</button>
+        <button class="chip" type="button">How long is the cabinet warranty?</button>
+        <button class="chip" type="button">My kitchen install was damaged, please help</button>
+      </div>
+      <div class="composer">
+        <input id="input" type="text" autocomplete="off"
+          placeholder="Type a customer message…" aria-label="Message" />
+        <button class="send" id="send" type="button">Send</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Foreman's log">
+      <h2>Foreman&rsquo;s log</h2>
+      <div class="log" id="log"><p class="empty">Tool calls the agent makes —
+        knowledge-base searches, job look-ups, tickets — appear here as they happen.</p></div>
+    </section>
+  </div>
+
+  <footer>POST /api/v1/agent/chat · X-Tenant: <span id="ftenant">acme</span> · running the
+    scripted agent unless ANTHROPIC_API_KEY is set</footer>
+</div>
+
+<script>
+const chat = document.getElementById('chat');
+const log = document.getElementById('log');
+const input = document.getElementById('input');
+const send = document.getElementById('send');
+const tenantSel = document.getElementById('tenant');
+const ftenant = document.getElementById('ftenant');
+let conversationId = null;
+
+tenantSel.addEventListener('change', () => {
+  conversationId = null; chat.innerHTML = '';
+  log.innerHTML = '<p class="empty">New tenant selected — conversation reset. Isolation is enforced server-side.</p>';
+  ftenant.textContent = tenantSel.value;
+});
+
+document.getElementById('chips').addEventListener('click', e => {
+  if (e.target.classList.contains('chip')) { input.value = e.target.textContent; ask(); }
+});
+send.addEventListener('click', ask);
+input.addEventListener('keydown', e => { if (e.key === 'Enter') ask(); });
+
+function bubble(role, text, escalated) {
+  const wrap = document.createElement('div');
+  wrap.className = 'msg ' + role + (escalated ? ' escalated' : '');
+  wrap.innerHTML = '<div class="who">' + (role === 'user' ? 'Customer' : 'Foreman') +
+    '</div><div class="bub"></div>';
+  wrap.querySelector('.bub').textContent = text;
+  chat.appendChild(wrap); chat.scrollTop = chat.scrollHeight;
+}
+
+function logTools(calls) {
+  if (!calls || !calls.length) return;
+  calls.forEach(c => {
+    const e = document.createElement('div');
+    e.className = 'entry';
+    const args = Object.entries(c.input || {})
+      .map(([k, v]) => k + '=' + JSON.stringify(v)).join('  ');
+    const ok = c.result && (c.result.found || c.result.created || c.result.escalated ||
+      c.result.count !== undefined);
+    e.innerHTML = '<span class="tname">→ ' + c.tool + '</span>' +
+      '<span class="arg">' + (args || '(no args)') + '</span>' +
+      '<span class="res">' + (ok ? '✓ ' : '· ') +
+        JSON.stringify(c.result).slice(0, 140) + '</span>';
+    if (log.querySelector('.empty')) log.innerHTML = '';
+    log.appendChild(e); log.scrollTop = log.scrollHeight;
+  });
+}
+
+async function ask() {
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = ''; send.disabled = true; send.textContent = '…';
+  bubble('user', text);
+  try {
+    const res = await fetch('/api/v1/agent/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Tenant': tenantSel.value },
+      body: JSON.stringify({ message: text, conversation_id: conversationId })
+    });
+    const data = await res.json();
+    if (!res.ok) { bubble('agent', data.detail || 'Something went wrong.'); return; }
+    conversationId = data.conversation_id;
+    logTools(data.tool_calls);
+    bubble('agent', data.reply, data.escalated);
+  } catch (err) {
+    bubble('agent', 'Network error: ' + err.message);
+  } finally {
+    send.disabled = false; send.textContent = 'Send'; input.focus();
+  }
+}
+</script>
+</body>
+</html>
